@@ -1,16 +1,531 @@
-<!doctype html>
-<html>
+<!DOCTYPE html>
+<html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<title>8ABella</title>
-<link rel="icon" type="image/x-icon" href="8ABella.ico">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bella的个人小站</title>
+    <!-- 引入外部图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 全局样式重置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+            /* 平滑滚动 */
+            scroll-behavior: smooth;
+        }
+
+        /* 自定义鼠标样式（增加个性） */
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="%23ff6b8b"/></svg>'), auto;
+        }
+        a, button, i {
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="%2348c9b0"/></svg>'), pointer;
+        }
+
+        /* 雪花动画（呼应花样滑冰主题） */
+        .snowflake {
+            position: fixed;
+            color: #fff;
+            opacity: 0.7;
+            font-size: 12px;
+            user-select: none;
+            z-index: 1;
+            animation: snowfall linear infinite;
+        }
+        @keyframes snowfall {
+            0% {
+                transform: translateY(-10px) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.7;
+            }
+            90% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* 头部导航栏：滚动时变色+阴影增强 */
+        header {
+            background-color: #fff;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            /* 过渡效果 */
+            transition: all 0.5s ease;
+        }
+        header.scrolled {
+            background-color: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 4px 20px rgba(255, 107, 139, 0.2);
+            padding: 0.8rem 2rem;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /*  Logo渐变文字 */
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            /* 文字渐变 */
+            background: linear-gradient(90deg, #ff6b8b, #48c9b0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-fill-color: transparent;
+            /* 轻微动画 */
+            transition: transform 0.3s ease;
+        }
+        .logo:hover {
+            transform: scale(1.05);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #555;
+            font-size: 1rem;
+            position: relative; /* 为下划线做准备 */
+        }
+        /* 导航链接：下划线动画 */
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: #ff6b8b;
+            transition: width 0.3s ease;
+        }
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        /* 主要内容区域 */
+        main {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+            position: relative;
+            z-index: 2; /* 确保内容在雪花之上 */
+        }
+
+        /* 个人介绍板块：添加渐入动画 */
+        .intro {
+            background-color: #fff;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            align-items: center;
+            margin-bottom: 2rem;
+            /* 渐入动画 */
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.8s ease forwards;
+        }
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .intro-img {
+            flex: 1;
+            min-width: 300px;
+            text-align: center;
+        }
+
+        .intro-img img {
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 8px solid #fef0f3;
+            /* 头像旋转动画 */
+            transition: transform 0.8s ease-in-out;
+        }
+        .intro-img img:hover {
+            transform: rotate(5deg) scale(1.05);
+        }
+
+        .intro-text {
+            flex: 2;
+            min-width: 300px;
+        }
+
+        .intro-text h2 {
+            font-size: 2rem;
+            /* 文字渐变 */
+            background: linear-gradient(90deg, #ff6b8b, #ff9aab);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        .intro-text p {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            color: #666;
+            /* 文字间距优化 */
+            letter-spacing: 0.5px;
+        }
+        /* 个性签名样式 */
+        .signature {
+            font-style: italic;
+            color: #ff6b8b;
+            font-weight: 500;
+            margin-top: 1rem;
+        }
+
+        /* 爱好板块：渐入动画（延迟执行） */
+        .hobbies {
+            background-color: #fff;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.05);
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.8s ease forwards 0.3s; /* 延迟0.3秒 */
+        }
+
+        .hobbies h2 {
+            font-size: 1.8rem;
+            /* 文字渐变 */
+            background: linear-gradient(90deg, #48c9b0, #76e5d2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-fill-color: transparent;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .hobby-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* 爱好卡片：渐变背景+立体效果 */
+        .hobby-card {
+            /* 渐变背景 */
+            background: linear-gradient(135deg, #f9f9f9 0%, #fdf2f5 100%);
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+            /* 立体阴影 */
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            /* 卡片边框 */
+            border: 1px solid #fef0f3;
+        }
+        /* 卡片hover：提升+变色+阴影增强 */
+        .hobby-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 8px 20px rgba(255, 107, 139, 0.15);
+            background: linear-gradient(135deg, #fdf2f5 0%, #fee6eb 100%);
+        }
+
+        .hobby-card i {
+            font-size: 2.5rem;
+            /* 图标渐变 */
+            background: linear-gradient(90deg, #ff6b8b, #48c9b0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-fill-color: transparent;
+            margin-bottom: 1rem;
+            /* 图标动画 */
+            transition: transform 0.3s ease;
+        }
+        .hobby-card:hover i {
+            transform: scale(1.2);
+        }
+
+        .hobby-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+
+        .hobby-card p {
+            color: #777;
+            font-size: 0.95rem;
+            letter-spacing: 0.3px;
+        }
+
+        /* 音乐播放器小部件（呼应听歌爱好） */
+        .music-player {
+            margin: 3rem auto;
+            max-width: 500px;
+            padding: 1rem;
+            background-color: #fdf2f5;
+            border-radius: 8px;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.8s ease forwards 0.6s;
+        }
+        .music-player h3 {
+            color: #ff6b8b;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+        audio {
+            width: 100%;
+            outline: none;
+            border-radius: 5px;
+        }
+
+        /* 页脚：渐变背景+动态文字 */
+        footer {
+            background: linear-gradient(90deg, #333, #444);
+            color: #fff;
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            position: relative;
+            z-index: 2;
+        }
+        .footer-text {
+            position: relative;
+            display: inline-block;
+        }
+        .footer-text::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #ff6b8b, transparent);
+            animation: blink 2s ease infinite;
+        }
+        @keyframes blink {
+            0%, 100% {
+                opacity: 0;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* 回到顶部按钮 */
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: #ff6b8b;
+            color: #fff;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            box-shadow: 0 2px 8px rgba(255, 107, 139, 0.3);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 99;
+        }
+        .back-to-top.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        .back-to-top:hover {
+            background-color: #ff5579;
+            transform: scale(1.1);
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .nav-container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .intro {
+                padding: 1.5rem;
+            }
+
+            .hobbies {
+                padding: 1.5rem;
+            }
+
+            .music-player {
+                max-width: 90%;
+            }
+
+            .back-to-top {
+                bottom: 20px;
+                right: 20px;
+            }
+        }
+    </style>
 </head>
-	
 <body>
-<p>My name is Bella</p>
-<p>My hobby is guitar</p>
-<p>&nbsp;</p>
-<p><a href="page2.html">Link&nbsp;</a></p>
-<img src="../../Downloads/autodraw 2025_10_16 09_26_46.png" width="1687" height="1529" alt=""/>
+    <!-- 雪花动画容器（JS动态生成雪花） -->
+    <div id="snowflake-container"></div>
+
+    <!-- 头部导航 -->
+    <header>
+        <div class="nav-container">
+            <div class="logo">Bella<span>的小站</span></div>
+            <nav>
+                <ul>
+                    <li><a href="#intro">关于我</a></li>
+                    <li><a href="#hobbies">我的爱好</a></li>
+                    <li><a href="#music">我的歌单</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 主要内容 -->
+    <main>
+        <!-- 个人介绍 -->
+        <section class="intro" id="intro">
+            <div class="intro-img">
+                <!-- 占位图，可替换为自己的照片 -->
+                <img src="https://picsum.photos/250/250?random=1" alt="Bella的照片">
+            </div>
+            <div class="intro-text">
+                <h2>你好，我是Bella</h2>
+                <p>一名来自娃哈哈的初中生，性格开朗活泼，对生活充满热情～</p>
+                <p>我喜欢在冰面上感受花样滑冰的自由，也喜欢抱着吉他弹唱喜欢的歌曲。</p>
+                <p>空闲的时候，我会戴上耳机听喜欢的歌，或者玩玩手机放松一下，享受属于自己的小美好。</p>
+                <p class="signature">—— 保持热爱，奔赴山海 ✨</p>
+            </div>
+        </section>
+
+        <!-- 爱好展示 -->
+        <section class="hobbies" id="hobbies">
+            <h2>我的爱好</h2>
+            <div class="hobby-cards">
+                <!-- 花样滑冰 -->
+                <div class="hobby-card">
+                    <i class="fas fa-skating"></i>
+                    <h3>花样滑冰</h3>
+                    <p>在冰上旋转、跳跃，感受风的速度，这是我最爱的运动～</p>
+                </div>
+                <!-- 吉他 -->
+                <div class="hobby-card">
+                    <i class="fas fa-guitar"></i>
+                    <h3>吉他</h3>
+                    <p>弹吉他是我的解压方式，喜欢用旋律表达心情～</p>
+                </div>
+                <!-- 听歌 -->
+                <div class="hobby-card">
+                    <i class="fas fa-music"></i>
+                    <h3>听歌</h3>
+                    <p>空闲时最爱戴上耳机，沉浸在音乐的世界里～</p>
+                </div>
+                <!-- 玩手机 -->
+                <div class="hobby-card">
+                    <i class="fas fa-mobile-alt"></i>
+                    <h3>玩手机</h3>
+                    <p>偶尔刷刷有趣的内容，和朋友聊聊天，放松一下～</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 音乐播放器（呼应听歌爱好） -->
+        <section class="music-player" id="music">
+            <h3>🎵 我喜欢的音乐（示例）</h3>
+            <!-- 可替换为自己喜欢的音乐链接，这里用示例音频 -->
+            <audio controls>
+                <source src="https://freetestdata.com/wp-content/uploads/2021/09/Free_Test_Data_100MB_MP3.mp3" type="audio/mpeg">
+                你的浏览器不支持音频播放，请升级浏览器！
+            </audio>
+        </section>
+    </main>
+
+    <!-- 回到顶部按钮 -->
+    <a href="#top" class="back-to-top" id="backToTop">
+        <i class="fas fa-arrow-up"></i>
+    </a>
+
+    <!-- 页脚 -->
+    <footer>
+        <p class="footer-text">© 2025 Bella的个人小站 | 快乐成长，保持热爱</p>
+    </footer>
+
+    <!-- JavaScript：实现动态效果 -->
+    <script>
+        // 1. 导航栏滚动变色
+        window.addEventListener('scroll', function() {
+            const header = document.querySelector('header');
+            const backToTop = document.getElementById('backToTop');
+            if (window.scrollY > 50) {
+                header.classList.add('scrolled');
+                backToTop.classList.add('show');
+            } else {
+                header.classList.remove('scrolled');
+                backToTop.classList.remove('show');
+            }
+        });
+
+        // 2. 动态生成雪花（呼应花样滑冰）
+        function createSnowflakes() {
+            const container = document.getElementById('snowflake-container');
+            const snowflakeCount = 50; // 雪花数量
+
+            for (let i = 0; i < snowflakeCount; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.classList.add('snowflake');
+                // 随机雪花图标（雪花、星星、小圆点）
+                const icons = ['❄️', '⭐', '●', '❅', '❆'];
+                snowflake.innerHTML = icons[Math.floor(Math.random() * icons.length)];
+                // 随机样式
+                snowflake.style.left = `${Math.random() * 100}vw`;
+                snowflake.style.animationDuration = `${Math.random() * 20 + 10}s`; // 下落时长
+                snowflake.style.animationDelay = `${Math.random() * 10}s`; // 延迟下落
+                snowflake.style.fontSize = `${Math.random() * 10 + 8}px`; // 大小
+                container.appendChild(snowflake);
+            }
+        }
+        // 页面加载时生成雪花
+        window.addEventListener('load', createSnowflakes);
+
+        // 3. 回到顶部按钮平滑滚动（增强体验）
+        document.getElementById('backToTop').addEventListener('click', function(e) {
+            e.preventDefault();
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+    </script>
 </body>
 </html>
